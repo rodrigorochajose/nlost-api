@@ -3,7 +3,6 @@ package utils
 import (
 	"fmt"
 	"net/http"
-	"nlost-api/model"
 
 	"github.com/gin-gonic/gin"
 )
@@ -23,30 +22,3 @@ func SendSuccess(ctx *gin.Context, op string, data interface{}) {
 		"data":    data,
 	})
 }
-
-type ErrorResponse struct {
-	Message   string `json:"message"`
-	ErrorCode string `json:"errorCode"`
-}
-
-type CreateItemResponse struct {
-	Message string             `json:"message"`
-	Data    model.ItemResponse `json:"data"`
-}
-
-// type DeleteOpeningResponse struct {
-// 	Message string                  `json:"message"`
-// 	Data    schemas.OpeningResponse `json:"data"`
-// }
-// type ShowOpeningResponse struct {
-// 	Message string                  `json:"message"`
-// 	Data    schemas.OpeningResponse `json:"data"`
-// }
-// type ListOpeningsResponse struct {
-// 	Message string                    `json:"message"`
-// 	Data    []schemas.OpeningResponse `json:"data"`
-// }
-// type UpdateOpeningResponse struct {
-// 	Message string                  `json:"message"`
-// 	Data    schemas.OpeningResponse `json:"data"`
-// }

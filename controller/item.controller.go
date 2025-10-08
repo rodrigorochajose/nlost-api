@@ -5,12 +5,12 @@ import (
 	"nlost-api/model"
 	"nlost-api/service"
 	"nlost-api/utils"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
 
 func GetItems(c *gin.Context) {
-
 	items, err := service.GetItems()
 
 	if err != nil {
@@ -21,9 +21,17 @@ func GetItems(c *gin.Context) {
 }
 
 func GetItem(c *gin.Context) {
-	c.JSON(200, gin.H{
-		"message": "GET Item By ID",
-	})
+	id, _ := strconv.ParseUint(c.Param("id"), 10, 64)
+
+	item, err := service.GetItem(uint(id))
+
+	if err != nil {
+		logger.ErrorF("error getting item: %v", err.Error())
+		utils.SendError(c, http.StatusNotFound, err.Error())
+		return
+	}
+
+	utils.SendSuccess(c, "get-item", item)
 }
 
 func CreateItem(c *gin.Context) {
@@ -68,13 +76,41 @@ func CreateItem(c *gin.Context) {
 }
 
 func UpdateItem(c *gin.Context) {
-	c.JSON(200, gin.H{
-		"message": "Update Item",
-	})
+	request := utils.UpdateItemRequest{}
+
+	if err := c.BindJSON(&request); err != nil {
+		utils.SendError(c, http.StatusBadRequest, "JSON inválido: "+err.Error())
+		return
+	}
+
+	if err := request.Validate(); err != nil {
+		utils.SendError(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	id, _ := strconv.ParseUint(c.Param("id"), 10, 64)
+
+	updatedItem, err := service.UpdateItem(uint(id), request)
+
+	if err != nil {
+		logger.ErrorF("error updating item: %v", err.Error())
+		utils.SendError(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	utils.SendSuccess(c, "update-item", updatedItem)
 }
 
 func DeleteItem(c *gin.Context) {
-	c.JSON(200, gin.H{
-		"message": "DELETE Item",
-	})
+	id, _ := strconv.ParseUint(c.Param("id"), 10, 64)
+
+	item, err := service.DeleteItem(uint(id))
+
+	if err != nil {
+		logger.ErrorF("error deleting item: %v", err.Error())
+		utils.SendError(c, http.StatusNotFound, err.Error())
+		return
+	}
+
+	utils.SendSuccess(c, "delete-item", item)
 }

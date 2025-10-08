@@ -1,4 +1,4 @@
-package service
+package repository
 
 import (
 	"nlost-api/config"
@@ -10,6 +10,6 @@ var (
 	db *gorm.DB
 )
 
-func InitService() {
+func InitRepository() {
 	db = config.GetMySql()
 }

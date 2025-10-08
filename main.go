@@ -2,8 +2,8 @@ package main
 
 import (
 	"nlost-api/config"
+	"nlost-api/repository"
 	"nlost-api/router"
-	"nlost-api/service"
 )
 
 var (
@@ -16,7 +16,7 @@ func main() {
 
 	err := config.Init()
 
-	service.InitService()
+	repository.InitRepository()
 
 	if err != nil {
 		log.ErrorF("Config Initialization error: %v", err)
