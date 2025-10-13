@@ -18,5 +18,9 @@ func initRoutes(router *gin.Engine) {
 		r.PATCH("/item/:id", controller.UpdateItem)
 
 		r.DELETE("/item/:id", controller.DeleteItem)
+
+		r.GET("/export", controller.ExportItemsXML)
+
+		r.POST("/import", controller.ImportItemsXML)
 	}
 }

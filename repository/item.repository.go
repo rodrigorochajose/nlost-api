@@ -4,8 +4,8 @@ import (
 	"nlost-api/model"
 )
 
-func GetItems() (*[]model.Item, error) {
-	var items *[]model.Item
+func GetItems() ([]model.Item, error) {
+	var items []model.Item
 	if err := db.Find(&items).Error; err != nil {
 		return nil, err
 	}
@@ -14,16 +14,20 @@ func GetItems() (*[]model.Item, error) {
 }
 
 func GetItem(id uint) (*model.Item, error) {
-	var item *model.Item
+	var item model.Item
 	if err := db.First(&item, id).Error; err != nil {
 		return nil, err
 	}
 
-	return item, nil
+	return &item, nil
 }
 
 func CreateItem(item *model.Item) error {
 	return db.Create(item).Error
+}
+
+func CreateItems(items []model.Item) error {
+	return db.Create(items).Error
 }
 
 func UpdateItem(item *model.Item) error {

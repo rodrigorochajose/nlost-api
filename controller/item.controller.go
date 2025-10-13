@@ -37,7 +37,10 @@ func GetItem(c *gin.Context) {
 func CreateItem(c *gin.Context) {
 	request := utils.CreateItemRequest{}
 
-	c.BindJSON(&request)
+	if err := c.ShouldBindJSON(&request); err != nil {
+		utils.SendError(c, http.StatusBadRequest, "JSON inválido: "+err.Error())
+		return
+	}
 
 	if err := request.Validate(); err != nil {
 		logger.ErrorF("validation error: %v", err.Error())
@@ -46,7 +49,7 @@ func CreateItem(c *gin.Context) {
 	}
 
 	item := model.Item{
-		Image:         request.Image,
+		SprId:         request.SprId,
 		Name:          request.Name,
 		Description:   request.Description,
 		Article:       request.Article,
@@ -113,4 +116,47 @@ func DeleteItem(c *gin.Context) {
 	}
 
 	utils.SendSuccess(c, "delete-item", item)
+}
+
+func ExportItemsXML(c *gin.Context) {
+	err := service.ExportItemsXML()
+
+	if err != nil {
+		logger.ErrorF("error generating items.xml : %v", err.Error())
+		utils.SendError(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	utils.SendSuccess(c, "generate-items.xml", "success")
+}
+
+func ImportItemsXML(c *gin.Context) {
+	var body map[string]interface{}
+
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
+	}
+
+	filePathVal, ok := body["filePath"]
+	if !ok {
+		utils.SendError(c, http.StatusBadRequest, "filePath not sent")
+		return
+	}
+
+	filePath, ok := filePathVal.(string)
+	if !ok {
+		utils.SendError(c, http.StatusBadRequest, "filePath must be string")
+		return
+	}
+
+	items, err := service.ImportItemsXML(filePath)
+
+	if err != nil {
+		logger.ErrorF("error importing items.xml : %v", err.Error())
+		utils.SendError(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	utils.SendSuccess(c, "importing-items.xml", items)
 }

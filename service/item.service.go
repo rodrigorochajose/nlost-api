@@ -1,12 +1,14 @@
 package service
 
 import (
+	"fmt"
 	"nlost-api/model"
 	"nlost-api/repository"
 	"nlost-api/utils"
+	"os"
 )
 
-func GetItems() (*[]model.Item, error) {
+func GetItems() ([]model.Item, error) {
 	return repository.GetItems()
 }
 
@@ -29,8 +31,8 @@ func UpdateItem(id uint, data utils.UpdateItemRequest) (*model.Item, error) {
 		return nil, err
 	}
 
-	if data.Image != nil {
-		item.Image = *data.Image
+	if data.SprId < 0 {
+		item.SprId = data.SprId
 	}
 	if data.Name != nil {
 		item.Name = data.Name
@@ -97,4 +99,32 @@ func DeleteItem(id uint) (*model.Item, error) {
 	}
 
 	return item, nil
+}
+
+func ExportItemsXML() error {
+	items, err := repository.GetItems()
+
+	if err != nil {
+		return err
+	}
+
+	xmlStr, _ := utils.ExportItemsToXML(items)
+	os.WriteFile("items.xml", []byte(xmlStr), 0644)
+	fmt.Println("Arquivo XML exportado com sucesso!")
+
+	return nil
+}
+
+func ImportItemsXML(filePath string) ([]model.Item, error) {
+	items, err := utils.ImportItemsFromXML(filePath)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if err := repository.CreateItems(items); err != nil {
+		return nil, err
+	}
+
+	return items, nil
 }

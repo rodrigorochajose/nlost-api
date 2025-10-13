@@ -3,7 +3,7 @@ package utils
 import "fmt"
 
 type CreateItemRequest struct {
-	Image         string  `json:"image"`
+	SprId         int     `json:"sprId"`
 	Name          *string `json:"name"`
 	Description   *string `json:"description"`
 	Article       *string `json:"article"`
@@ -22,15 +22,15 @@ type CreateItemRequest struct {
 }
 
 func (r *CreateItemRequest) Validate() error {
-	if r.Image == "" {
-		return errParamIsRequired("image", "string")
+	if r.SprId < 0 {
+		return errParamIsRequired("sprId", "int")
 	}
 
 	return nil
 }
 
 type UpdateItemRequest struct {
-	Image         *string `json:"image"`
+	SprId         int     `json:"sprId"`
 	Name          *string `json:"name"`
 	Description   *string `json:"description"`
 	Article       *string `json:"article"`
@@ -49,7 +49,7 @@ type UpdateItemRequest struct {
 }
 
 func (r *UpdateItemRequest) Validate() error {
-	if r.Image == nil &&
+	if r.SprId < 0 &&
 		r.Name == nil &&
 		r.Description == nil &&
 		r.Article == nil &&
