@@ -18,7 +18,7 @@ func InitMySql() (*gorm.DB, error) {
 		return nil, err
 	}
 
-	err = db.AutoMigrate(&model.Item{})
+	err = db.AutoMigrate(&model.Item{}, &model.Loot{}, &model.Quest{}, &model.QuestLoot{})
 
 	if err != nil {
 		log.Error("mysql migration error: %v", err)
